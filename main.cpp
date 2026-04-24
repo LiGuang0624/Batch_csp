@@ -205,7 +205,7 @@ void test_h0(Graph& graph) {
 
     // 随机取点，随机性太大 可改进
     for (auto& node : allNodes) {
-        if (beginnodes.size() >= 6) {
+        if (beginnodes.size() >= 10) {
             break;
         }
 
@@ -333,11 +333,17 @@ query_group generateGroupBySimilarity(Graph& graph, double para, size_t a1, size
         std::unordered_set<int> querySet;
         std::vector<int> beginnodes_(beginnodes.begin(), beginnodes.end());
         fisherYatesShuffle(beginnodes_);
-        for (auto& node : beginnodes_) {
-            if (querySet.size() == a1) {
-                break;
-            }
+        if (group.empty()) {
+            for (auto& node : beginnodes_) {
+            if (querySet.size() == a1) break;
             querySet.insert(node);
+            }
+        }
+        else {
+            for(auto &node:group[0]){
+                if(querySet.size()==a1)break;
+                querySet.insert(node);
+            }
         }
 
         // 第1种取法
@@ -721,7 +727,7 @@ void experiment1(Graph& graph, const string& datasetName) {
         if(sim==0.6){num=6;}
         if(sim==0.8){num=8;}
         //100个查询，每个查询大小固定是10
-        auto group = generateGroupBySimilarity(graph, -0.7, num, 10-num, 10);
+        auto group = generateGroupBySimilarity(graph, -0.7, num, 8, 10);
         sim=gSimilarity(group, group, graph);
         cout<<"GS:"<<endl;
         auto gsRes = runGS(graph, group);
@@ -773,7 +779,7 @@ void experiment2(Graph& graph, const string& datasetName) {
 
     for (int qSize : qSizes) {
         //固定相似度0.5左右
-        auto group = generateGroupBySize(graph,0,qSize/2,qSize/2,qSize);
+        auto group = generateGroupBySize(graph,0,qSize/2,qSize-2,qSize);
         auto gsRes = runGS(graph, group);
         auto grconRes = runGrcon(graph, group);
         vector<int> Ks;
@@ -807,8 +813,8 @@ void experiment2(Graph& graph, const string& datasetName) {
 }
 void experiment3(Graph& graph, const string& datasetName) {
     int groupSize = 10;
-    int querySize = 8;
-    auto group = generateGroupBySize(graph,0,4,4,8);
+    int querySize = 10;
+    auto group = generateGroupBySize(graph,0,4,8,10);
     // 重置全局计时变量
     time_1 = time_2 = time_3 = clu_1 = 0;
 
@@ -880,12 +886,12 @@ void experiment3(Graph& graph, const string& datasetName) {
 void experiment4(Graph& graph, const string& datasetName) {
     vector<double> gammas = {0.0, 0.2, 0.4, 0.6, 0.8, 1.0};
     int groupSize = 100;
-    int querySize = 8;
+    int querySize = 10;
     string outputPath = "results/" + datasetName + "/experiment4.csv";
     ofstream out(outputPath);
     out << "dataset,γ,avg_time" << endl;
 
-    auto group = generateGroupBySize(graph, 0,4,4,8); // 固定种子
+    auto group = generateGroupBySize(graph, 0,4,8,10); // 固定种子
 
     for (double gamma : gammas) {
         simi = gamma;
